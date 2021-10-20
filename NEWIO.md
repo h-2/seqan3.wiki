@@ -26,9 +26,9 @@ All readers/writers/formats have respective base classes for code sharing. Forma
 
 The transparent iostreams perform compression and decompression automatically (similar to `seqan::virtual_stream`). They can be configured for threads and have sensible defaults (e.g. not using 100 threads for BAM decompression just because you can).
 
-readers are configured to perform as few allocations as possible. `plain_io` (also the TSV parser) is **guaranteed** to never allocate any dynamic memory during the file read. This is almost true for BCF/VCF (depends on a few things). 
+readers are configured to perform as few allocations as possible by default. `plain_io` (also the TSV parser) is **guaranteed** to never allocate any dynamic memory during the file read. This is almost true for BCF/VCF (depends on a few things). 
 
-There is a new, very simple configuration system. It requires GCC-10 though. I propose switching to GCC-10 anyway, so we can get rid of the range-v3 dependency. I know that I was very insistent on supporting GCC7, but that was also more than two years ago. Time has moved on, there is no stable library yet and if we can get rid of range-v3 and the std module that will make things a lot easier. Even Debian stable ships GCC10 by now. It is even available for Redhat EL7 which was released in 2014.
+There is a new, very simple configuration system, see below.
 
 # Examples
 
@@ -106,7 +106,7 @@ for (aut const rec : r)
 }
 ```
 
-Configuration supports compile-time stuff, e.g. setting of traits :
+Configuration supports compile-time stuff, too, e.g. setting of traits :
 
 ```cpp
 seqan3::var_io::reader r{"foobar.vcf.gz",
@@ -124,5 +124,7 @@ for (aut const rec : r)
 ```
 Setting the field_types to be deep, results in a record that is self-contained, so you can cache it and keep iterating on the file for example.
 
-This config system is really super-easy and super-versatile 😎 Because there literally isn't any configuration system. You just set some members of a struct on construction and the type of the value you assign can be used to infer the type of that struct. It is very easy to use and also very easy to define:
+This config system is really super-easy and super-versatile 😎 Because there literally isn't any configuration system. You just set some members of a struct on construction, and the type of the value you assign can be used to infer the type of that struct which allows. It is very easy to use and also very easy to define:
 https://github.com/h-2/seqan3/blob/NEWIO/include/seqan3/io/variant_io/reader_options.hpp#L162
+
+The only caveat is that it requires GCC-10. However, I propose switching to GCC-10 as minimum requirement anyway, so we can get rid of the range-v3 dependency. I know that I was very insistent on supporting GCC7, but that was also more than two years ago. Time has moved on, there has been no stable library release yet. If we get rid of GCC<10, we can get rid of range-v3 and the std module which will make maintenance a lot easier. Even Debian stable ships GCC10 by now. It is even available for Redhat EL7 which was released in 2014.
