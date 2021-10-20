@@ -30,6 +30,10 @@ readers are configured to perform as few allocations as possible by default. `pl
 
 There is a new, very simple configuration system, see below.
 
+There is a lot of code-sharing, e.g. the readers are almost shims around the base class:
+* https://github.com/h-2/seqan3/blob/NEWIO/include/seqan3/io/sequence_io/reader.hpp#L209
+* https://github.com/h-2/seqan3/blob/NEWIO/include/seqan3/io/variant_io/reader.hpp#L37
+
 # Examples
 
 ## Transparent streams
