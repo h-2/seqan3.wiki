@@ -45,7 +45,78 @@ See https://github.com/h-2/seqan3/blob/NEWIO/include/seqan3/io/stream/transparen
 The configuration is very simple:
   * There is a single `struct` which is easily documented and has visible defaults.
   * You "overwrite" exactly those options that you wish to "overwrite" using designated initialisers.
-  * These even works for types and compile-time constants, see below.
+  * This even works for types and compile-time constants, see below.
 
 ## Plain IO
 
+Simple line-wise parsing without any allocations:
+```cpp
+seqan3::plain_io::reader r{"foobar.text"};
+
+for (std::string_view const s : r)
+   std::cout << s;
+```
+
+Parse a TSV with ability to iterator over columns or access full line.
+
+```cpp
+seqan3::plain_io::reader r{"foobar.tsv", '\t'};
+
+for (aut const rec : r)
+{
+    std::cout << rec.line;  // <- the full line
+    for (std::string_view const field : rec.fields)
+        std::cout << field; // individual fields  
+```
+
+Read a VCF file record-wise but treat header separately. Decompress automatically, use maximum two threads. Print all records whose "Chrom" fields:
+
+```cpp
+seqan3::plain_io::reader r{"foobar.vcf.gz",
+                           '\t', 
+                           seqan3::plain_io::header_kind::starts_with{'#'},
+                           seqan3::istream_options{.threads = 2}};
+
+std::cout << r.header(); // printheader
+
+for (aut const rec : r) // print all records that are on "chr10"
+{
+    if (rec.fields[0] == "chr10")  // there is random access to the fields
+        std::cout << rec.line; 
+```
+
+This shows how the Plain IO can be used for very simple processing of even SAM or VCF. Nothing is interpreted here, everything is implemented as views. Very fast, much wow.
+
+## Var IO
+
+The same program as above, but using var io:
+
+
+```cpp
+seqan3::var_io::reader r{"foobar.vcf.gz",
+                         seqan3::var_io::reader_options{.istream_options{.threads = 2}}; // nested config, easy-peasy
+
+std::cout << r.header().to_plaintext(); // printheader
+
+for (aut const rec : r)
+{
+    if (rec.chrom() == "chr10") // members work already but get<seqan3::field::chrom> would work, too
+        // do something 
+```
+
+Configuration supports compile-time stuff, e.g. setting of traits:
+
+```cpp
+seqan3::var_io::reader r{"foobar.vcf.gz",
+                         seqan3::var_io::reader_options{ 
+                           .field_types = seqan3::var_io::field_types_bcf_style<seqan3::ownership::deep>,
+                           .istream_options{.threads = 2}};
+
+std::cout << r.header().to_plaintext(); // printheader
+
+for (aut const rec : r)
+{
+    if (rec.chrom() == "chr10") // chrom() returns a std::string now instead of std::string_view
+        // do something 
+```
+Setting the field_types to be deep, results in a record that is self-contained, so you can cache it and keep iterating on the file for example.
