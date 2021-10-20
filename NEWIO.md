@@ -83,6 +83,7 @@ for (aut const rec : r) // print all records that are on "chr10"
 {
     if (rec.fields[0] == "chr10")  // there is random access to the fields
         std::cout << rec.line; 
+}
 ```
 
 This shows how the Plain IO can be used for very simple processing of even SAM or VCF. Nothing is interpreted here, everything is implemented as views. Very fast, much wow.
@@ -101,10 +102,11 @@ std::cout << r.header().to_plaintext(); // printheader
 for (aut const rec : r)
 {
     if (rec.chrom() == "chr10") // members work already but get<seqan3::field::chrom> would work, too
-        // do something 
+        // do something
+}
 ```
 
-Configuration supports compile-time stuff, e.g. setting of traits:
+Configuration supports compile-time stuff, e.g. setting of traits :
 
 ```cpp
 seqan3::var_io::reader r{"foobar.vcf.gz",
@@ -117,6 +119,10 @@ std::cout << r.header().to_plaintext(); // printheader
 for (aut const rec : r)
 {
     if (rec.chrom() == "chr10") // chrom() returns a std::string now instead of std::string_view
-        // do something 
+        // do something
+}
 ```
 Setting the field_types to be deep, results in a record that is self-contained, so you can cache it and keep iterating on the file for example.
+
+This config system is really super-easy and super-versatile 😎 Because there literally isn't any configuration system. You just set some members of a struct on construction and the type of the value you assign can be used to infer the type of that struct. It is very easy to use and also very easy to define:
+https://github.com/h-2/seqan3/blob/NEWIO/include/seqan3/io/variant_io/reader_options.hpp#L162
