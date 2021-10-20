@@ -28,7 +28,24 @@ The transparent iostreams perform compression and decompression automatically (s
 
 readers are configured to perform as few allocations as possible. `plain_io` (also the TSV parser) is **guaranteed** to never allocate any dynamic memory during the file read. This is almost true for BCF/VCF (depends on a few things). 
 
+There is a new, very simple configuration system. It requires GCC-10 though. I propose switching to GCC-10 anyway, so we can get rid of the range-v3 dependency. I know that I was very insistent on supporting GCC7, but that was also more than two years ago. Time has moved on, there is no stable library yet and if we can get rid of range-v3 and the std module that will make things a lot easier. Even Debian stable ships GCC10 by now. It is even available for Redhat EL7 which was released in 2014.
 
 # Examples
 
+## Transparent streams
+
+```c++
+//                        automatic decompression
+seqan3::transparent_istream istr{"foobar.txt.gz",  { .buffer_size = 4*1024*1024 /*4MB*/, .threads = 2 }};
+//                                                           super simple configuation
+```
+
+See https://github.com/h-2/seqan3/blob/NEWIO/include/seqan3/io/stream/transparent_istream.hpp
+
+The configuration is very simple:
+  * There is a single `struct` which is easily documented and has visible defaults.
+  * You "overwrite" exactly those options that you wish to "overwrite" using designated initialisers.
+  * These even works for types and compile-time constants, see below.
+
+## Plain IO
 
