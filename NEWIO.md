@@ -66,7 +66,7 @@ Parse a TSV with ability to iterator over columns or access full line.
 ```cpp
 seqan3::plain_io::reader r{"foobar.tsv", '\t'};
 
-for (aut const rec : r)
+for (auto const & rec : r)
 {
     std::cout << rec.line;  // <- the full line
     for (std::string_view const field : rec.fields)
@@ -83,7 +83,7 @@ seqan3::plain_io::reader r{"foobar.vcf.gz",
 
 std::cout << r.header(); // printheader
 
-for (aut const rec : r) // print all records that are on "chr10"
+for (auto const & rec : r) // print all records that are on "chr10"
 {
     if (rec.fields[0] == "chr10")  // there is random access to the fields
         std::cout << rec.line; 
@@ -103,7 +103,7 @@ seqan3::var_io::reader r{"foobar.vcf.gz",
 
 std::cout << r.header().to_plaintext(); // printheader
 
-for (aut const rec : r)
+for (auto const & rec : r)
 {
     if (rec.chrom() == "chr10") // members work already but get<seqan3::field::chrom> would work, too
         // do something
@@ -120,7 +120,7 @@ seqan3::var_io::reader r{"foobar.vcf.gz",
 
 std::cout << r.header().to_plaintext(); // printheader
 
-for (aut const rec : r)
+for (auto const & rec : r)
 {
     if (rec.chrom() == "chr10") // chrom() returns a std::string now instead of std::string_view
         // do something
